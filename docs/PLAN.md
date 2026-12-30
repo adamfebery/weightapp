@@ -33,16 +33,20 @@ Ranked by how often, how recently and at what time of day a food is eaten. Saved
 
 ## Fitness data
 - Source: Google Health API, read-only, imported daily by a GitHub job. Google Fit's API has been closed to new developers since May 2024.
-- Types wanted: steps, exercise, active energy, total calories and weight. Exact fields are to be confirmed during the build.
+- Sources: a watch, plus phone tracking at times when the watch isn't worn.
+- Daily totals come from `dailyRollUp`, which uses local calendar days and merges overlapping records from different devices. The raw `list` method doesn't remove duplicates, so it is never used for totals.
+- `dailyRollUp`: `steps`, `active-energy-burned`, `total-calories` (14 days per request at most) and `weight`. `reconcile`: `exercise`, which has no daily roll-up.
+- Each day is fetched twice, for all sources (`all-sources`) and for the watch only (`google-wearables`). A large gap means the phone or another source supplied much of that day.
+- The last few days are fetched again on each run, because devices can sync late.
 - The OAuth app should be published rather than left in Testing, where refresh tokens expire after 7 days.
-- To confirm first: which devices record the data, and whether the Google Health app has it.
+- To confirm during the build: steps and weight method support, and how gaps in watch wear are filled.
 
 ### Sense checks
 Fitness calories never add to the food allowance. Instead:
 
 1. Real calories burned are estimated from the user's own results: average daily intake minus (weight trend change in lb x 3,500 / days). A falling weight gives a higher figure.
 2. That is compared with Google's total over the same period, which gives a personal correction factor once there are about four weeks of well-logged data.
-3. A script flags implausible days: missing data, duplicate sources, steps and calories that disagree, and sudden jumps.
+3. A script flags implausible days: missing data, mostly phone-tracked days, steps and calories that disagree, and sudden jumps. Google fills tracking gaps with an estimated resting burn, so days with little watch data count as low confidence and are left out of the correction factor.
 4. Claude reviews the flags, explains them and says how far to trust the figure. It does not silently change data.
 
 Under-logged food makes the first figure too low, so Google is not assumed to be wrong whenever the two disagree.
