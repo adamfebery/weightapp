@@ -1,0 +1,23 @@
+name: Notify
+on:
+  push:
+    branches: [main]
+    paths: ['data/summaries/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: jobs }
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with: { ref: main }
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - run: npm ci --ignore-scripts
+      - run: node scripts/notify.mjs
+        env:
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+      - run: bash scripts/commit.sh 'Record notifications'

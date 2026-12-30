@@ -44,7 +44,7 @@ Ranked by how often, how recently and at what time of day a food is eaten. Saved
 ### Sense checks
 Fitness calories never add to the food allowance. Instead:
 
-1. Real calories burned are estimated from the user's own results: average daily intake minus (weight trend change in lb x 3,500 / days). A falling weight gives a higher figure.
+1. Real calories burned are estimated from the user's own results: average daily intake minus (weight trend change in lb x 3,500 / days). It uses up to 28 days, skips the first week (mostly water loss), and needs 21 full days and 8 weigh-ins.
 2. That is compared with Google's total over the same period, which gives a personal correction factor once there are about four weeks of well-logged data.
 3. A script flags implausible days: missing data, mostly phone-tracked days, steps and calories that disagree, and sudden jumps. Google fills tracking gaps with an estimated resting burn, so days with little watch data count as low confidence and are left out of the correction factor.
 4. Claude reviews the flags, explains them and says how far to trust the figure. It does not silently change data.
@@ -52,7 +52,7 @@ Fitness calories never add to the food allowance. Instead:
 Under-logged food makes the first figure too low, so Google is not assumed to be wrong whenever the two disagree.
 
 ## Calorie target
-Starts from height, weight, age, sex and activity, then adjusts using step 1 above. There is a minimum calorie level: if the target pace would go below it, the app shows a slower, realistic pace.
+Starts from height, weight, age, sex and activity, then adjusts using step 1 above. There is a minimum calorie level (1,500 for men, 1,200 for women): if the target pace would go below it, the app shows a slower, realistic pace.
 
 ## Dashboard
 A Trends page in the same app, for phone or desktop. The page is public but empty; it loads data from the private repo only after a read-only token is entered on that device.
@@ -67,8 +67,12 @@ A Trends page in the same app, for phone or desktop. The page is public but empt
 - Daily, about 08:07 UK time: yesterday's numbers, weight trend, one suggestion.
 - Weekly, on Mondays: progress review and any proposed target change, which the user approves in the app.
 - Scripts do the maths; Claude interprets the results.
+- If Claude's summary hasn't arrived by 10:23, a GitHub job writes a numbers-only one.
+- Nothing is sent after three days without logging.
 
 ## Build order
+All stages are built. Fitness import needs a Google Cloud project to be connected.
+
 1. Scanner test, with automatic deployment
 2. Food log, macros and sync to the data repo
 3. Weight, trend and calorie target

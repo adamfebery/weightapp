@@ -1,15 +1,14 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { isValidBarcode } from './barcode';
+import { isValidBarcode } from '../core/barcode';
 
 const FORMATS = ['ean_13', 'ean_8', 'upc_a'];
 const SCAN_INTERVAL_MS = 80;
 
 interface Props {
-  onScan: (code: string, elapsedMs: number) => void;
-  onCancel: () => void;
+  onScan: (code: string) => void;
 }
 
-export function Scanner({ onScan, onCancel }: Props) {
+export function Scanner({ onScan }: Props) {
   const video = useRef<HTMLVideoElement>(null);
   const track = useRef<MediaStreamTrack | null>(null);
   const [error, setError] = useState('');
@@ -48,7 +47,6 @@ export function Scanner({ onScan, onCancel }: Props) {
         video.current.srcObject = stream;
         await video.current.play();
 
-        const startedAt = performance.now();
         const tick = async () => {
           if (stopped || !video.current) return;
           const codes = await detector.detect(video.current).catch(() => []);
@@ -56,7 +54,7 @@ export function Scanner({ onScan, onCancel }: Props) {
           const match = codes.find((c) => isValidBarcode(c.rawValue));
           if (match) {
             navigator.vibrate?.(60);
-            onScan(match.rawValue, Math.round(performance.now() - startedAt));
+            onScan(match.rawValue);
             return;
           }
           timer = window.setTimeout(tick, SCAN_INTERVAL_MS);
@@ -105,7 +103,6 @@ export function Scanner({ onScan, onCancel }: Props) {
         {hasTorch && !error && (
           <button type="button" onClick={toggleTorch}>{torch ? 'Torch off' : 'Torch on'}</button>
         )}
-        <button type="button" onClick={onCancel}>Close camera</button>
       </div>
     </section>
   );

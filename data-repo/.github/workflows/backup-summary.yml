@@ -1,0 +1,24 @@
+name: Backup summary
+on:
+  schedule:
+    - cron: '23 10 * * *'
+      timezone: 'Europe/London'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: jobs }
+jobs:
+  summary:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with: { ref: main }
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - run: npm ci --ignore-scripts
+      - run: node scripts/numbers-summary.mjs
+      - run: node scripts/notify.mjs
+        env:
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+      - run: bash scripts/commit.sh 'Add backup summary'

@@ -1,0 +1,23 @@
+name: Fitness import
+on:
+  schedule:
+    - cron: '37 6 * * *'
+      timezone: 'Europe/London'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: jobs }
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - run: node scripts/fitness.mjs
+        env:
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
+      - run: bash scripts/commit.sh 'Import fitness data'

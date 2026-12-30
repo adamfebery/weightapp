@@ -7,13 +7,18 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "vitest run"
+    "build:core": "vite build --config vite.core.config.ts",
+    "test:data": "npm run build:core && cd data-repo && node --test",
+    "publish:data": "npm run test:data && node scripts/publish-data-repo.mjs",
+    "test": "node scripts/test.mjs --dir src"
   },
   "dependencies": {
+    "@fontsource/barlow-semi-condensed": "^6.0.1",
     "preact": "^11.3.0"
   },
   "devDependencies": {
     "@preact/preset-vite": "^2.10.6",
+    "fake-indexeddb": "^6.2.9",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "vite-plugin-pwa": "^2.0.0",
