@@ -41,7 +41,8 @@ export async function notify(send) {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const { default: webpush } = await import('web-push');
+  const library = await import('web-push');
+  const webpush = library.default ?? library;
   const config = readRecords(PATHS.config).push;
   if (!process.env.VAPID_PRIVATE_KEY || !config) console.log('Notifications are not set up.');
   else {

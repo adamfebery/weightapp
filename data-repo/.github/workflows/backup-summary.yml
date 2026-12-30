@@ -6,7 +6,8 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
-concurrency: { group: jobs }
+# One group per job: GitHub cancels extra jobs waiting in the same group.
+concurrency: { group: backup-summary }
 jobs:
   summary:
     runs-on: ubuntu-latest
